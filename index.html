@@ -162,6 +162,8 @@
   .stay .ma-field[hidden] { display: none; }
   .ma-check--radio .ma-check__box { border-radius: 50%; }
   .rsvp2__err { color: #8a3b2e; font-family: var(--font-body); text-align: center; margin: 0; }
+  .rsvp2__ferr { display: block; margin-top: .4rem; color: #8a3b2e; font-family: var(--font-body); font-size: .9rem; line-height: 1.35; }
+  .ma-control[aria-invalid=true] { border-color: #8a3b2e; box-shadow: 0 0 0 1px #8a3b2e; }
   /* ---- Pictogrammes animés ---- */
   .picto { color: var(--ma-olive); display: block; }
   .repas { display:flex; flex-direction:column; align-items:center; gap:.3rem; margin-top:clamp(2.2rem,5vw,3.2rem); }
@@ -920,13 +922,45 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
       err.innerHTML="L'envoi automatique n'a pas abouti. Votre réponse n'est pas perdue&nbsp;: <a href=\""+href+"\" style=\"color:inherit;font-weight:600\">envoyez-la par mail en un clic</a> (le message est déjà rédigé), ou écrivez-nous à "+RSVP_TO+"."; }
     function post(url,opt){ var c=window.AbortController?new AbortController():null; if(c){ opt.signal=c.signal; setTimeout(function(){ c.abort(); },15000); } return fetch(url,opt); }
     var btn=form.querySelector('button[type=submit]');
-    form.addEventListener('submit',function(e){ e.preventDefault(); err.hidden=true;
-      /* une personne laissée vide (prénom et nom) ne bloque pas l'envoi : on la retire (on garde toujours la première) */
-      [].slice.call(list.children).forEach(function(g,i){ var p=g.querySelector('[data-k=prenom]').value.trim(), n=g.querySelector('[data-k=nom]').value.trim();
-        if(i>0 && !p && !n) g.remove(); }); renumber();
-      if(!form.checkValidity()){ var bad=form.querySelector('input:invalid,textarea:invalid,select:invalid');
-        err.hidden=false; err.textContent="Il manque une information : merci de compléter le prénom et le nom de chaque personne, ainsi que votre adresse e-mail.";
-        if(bad){ bad.scrollIntoView({block:'center'}); bad.focus(); } form.reportValidity(); return; }
+    /* contrôles avant envoi : pour chaque cas impossible, un message clair à côté du champ (et près du bouton) */
+    var EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/, noDayOk=false, hint=form.querySelector('.guests__hint');
+    function val(g,k){ return g.querySelector('[data-k='+k+']').value.trim(); }
+    function clearErr(){ err.hidden=true; err.textContent='';
+      [].forEach.call(form.querySelectorAll('.rsvp2__ferr'),function(s){ s.remove(); });
+      [].forEach.call(form.querySelectorAll('[aria-invalid]'),function(el){ el.removeAttribute('aria-invalid'); }); }
+    function showErr(el,msg){ err.hidden=false; err.textContent=msg; if(!el) return;
+      var s=document.createElement('span'); s.className='rsvp2__ferr'; s.textContent=msg;
+      if(el.matches('input,textarea')){ el.setAttribute('aria-invalid','true'); (el.closest('label')||el.parentNode).appendChild(s); }
+      else el.insertAdjacentElement('afterend',s);
+      el.scrollIntoView({block:'center'}); if(el.matches('input,textarea')) el.focus({preventScroll:true}); }
+    form.addEventListener('input',function(e){ var t=e.target; if(!t.hasAttribute('aria-invalid')) return; t.removeAttribute('aria-invalid');
+      var l=t.closest('label'), s=l&&l.querySelector('.rsvp2__ferr'); if(s) s.remove(); });
+    form.addEventListener('change',function(e){ if(e.target.type==='checkbox') noDayOk=false; });
+    function check(){
+      /* une personne laissée entièrement vide ne bloque pas l'envoi : on la retire (la première reste toujours) */
+      [].slice.call(list.children).forEach(function(g,i){ if(i>0 && !val(g,'prenom') && !val(g,'nom')) g.remove(); }); renumber();
+      var gs=[].slice.call(list.children), seen={}, i;
+      for(i=0;i<gs.length;i++){ var g=gs[i], p=val(g,'prenom'), n=val(g,'nom'), who=gs.length>1?'Personne '+(i+1)+' : ':'';
+        if(!p) return [g.querySelector('[data-k=prenom]'), who+"merci d'indiquer le prénom."];
+        if(!n) return [g.querySelector('[data-k=nom]'), who+"merci d'indiquer le nom."];
+        if(p.length>60) return [g.querySelector('[data-k=prenom]'), who+'le prénom est trop long (60 caractères au maximum).'];
+        if(n.length>60) return [g.querySelector('[data-k=nom]'), who+'le nom est trop long (60 caractères au maximum).'];
+        var key=(p+' '+n).toLowerCase().replace(/\s+/g,' ');
+        if(seen[key]) return [g.querySelector('[data-k=prenom]'), p+' '+n+" est indiqué deux fois : retirez l'un des deux blocs avec « Retirer »."];
+        seen[key]=1; }
+      var em=form.email.value.trim();
+      if(!em) return [form.email,"Merci d'indiquer votre adresse e-mail : nous vous enverrons la confirmation de votre réponse."];
+      if(/\s/.test(em) || !EMAIL.test(em) || em.length>120) return [form.email,"L'adresse e-mail « "+em.slice(0,60)+" » ne semble pas complète. Exemple : prenom.nom@gmail.com"];
+      var lim=[['adresse',300,"L'adresse du logement"],['regime',300,'Les restrictions alimentaires'],['chanson',200,'La chanson'],['mot',2000,'Le petit mot']];
+      for(i=0;i<lim.length;i++){ var f=form[lim[i][0]], L=f.value.trim().length;
+        if(L>lim[i][1]) return [f, lim[i][2]+' est trop long : '+L+' caractères pour '+lim[i][1]+' au maximum. Merci de le raccourcir.']; }
+      var days=CIVIL?['jeudi','vendredi','samedi','brunch']:['samedi','brunch'];
+      var any=gs.some(function(g){ return days.some(function(k){ return g.querySelector('[data-k='+k+']').checked; }); });
+      if(!any && !noDayOk){ noDayOk=true;
+        return [hint,"Vous n'avez coché aucun jour : nous comprendrons que vous ne pourrez pas venir. Si c'est bien le cas, cliquez de nouveau sur « Envoyer ». Sinon, cochez les jours où vous serez là."]; }
+      return null; }
+    form.addEventListener('submit',function(e){ e.preventDefault(); clearErr();
+      var pb=check(); if(pb){ showErr(pb[0],pb[1]); return; }
       var data={}, guests=[].slice.call(list.children), oui=function(b){ return b?'oui':'non'; };
       if(CIVIL) data['Invitation']='Civil, welcome dinner et religieux';
       guests.forEach(function(g,i){ var v=function(k){ return g.querySelector('[data-k='+k+']'); };
@@ -944,7 +978,11 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
           email:form.email.value, regime:form.regime.value, chanson:form.chanson.value, mot:form.mot.value, website:form._honey.value };
         /* text/plain : requête « simple », pas de pré-vérification CORS côté Google */
         post(RSVP_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
-          .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) thanks(); else fail(); }).catch(fail);
+          .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) return thanks();
+            var e=String(j && j.error || '');
+            if(/Email/.test(e)){ btn.disabled=false; return showErr(form.email,"L'adresse e-mail ne semble pas valide : vérifiez-la, puis cliquez de nouveau sur « Envoyer »."); }
+            if(/Aucun nom/.test(e)){ btn.disabled=false; return showErr(list.querySelector('[data-k=prenom]'),"Merci d'indiquer le prénom et le nom de chaque personne."); }
+            fail(); }).catch(fail);
         return; }
       post('https://formsubmit.co/ajax/'+RSVP_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
         .then(function(r){ return r.json(); }).then(function(j){ if(j && (j.success===true||j.success==='true')) thanks(); else fail(); }).catch(fail); }); })();
