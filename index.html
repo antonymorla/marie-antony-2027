@@ -899,7 +899,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
   (function(){ var form=document.getElementById('rsvp-form'), list=document.getElementById('guests'), tpl=document.getElementById('guest-tpl');
     /* RSVP_SCRIPT : adresse du script Google (mails aux couleurs du site + onglet « Réponses RSVP »).
        Vide = envoi de secours par FormSubmit vers RSVP_TO. */
-    var RSVP_SCRIPT='', RSVP_TO='gageonnet.marie@gmail.com', RSVP_CC='antony.morla@gmail.com', err=document.getElementById('rsvp-err');
+    var RSVP_SCRIPT='https://script.google.com/macros/s/AKfycbykbzFLvyufYL3LPexVSjWPFu9XlHDAOdpcp5uniyXpuV2q0Qxix50QMSt35djWvaDe/exec', RSVP_TO='gageonnet.marie@gmail.com', RSVP_CC='antony.morla@gmail.com', err=document.getElementById('rsvp-err');
     var MAX=4, addBtn=document.getElementById('add-guest');
     function renumber(){ [].forEach.call(list.children,function(g,i){ g.querySelector('.guest__n').textContent=i+1; g.querySelector('.guest__rm').hidden=(list.children.length===1); });
       addBtn.parentNode.hidden=(list.children.length>=MAX); }
