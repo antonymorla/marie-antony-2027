@@ -668,7 +668,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
                 <label class="ma-check only-civil"><input type="checkbox" data-k="jeudi"><span class="ma-check__box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Mariage civil, déjeuner &amp; dîner · jeudi 20 mai</label>
                 <label class="ma-check only-civil"><input type="checkbox" data-k="vendredi"><span class="ma-check__box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Welcome dinner · vendredi 21 mai</label>
                 <label class="ma-check"><input type="checkbox" data-k="samedi"><span class="ma-check__box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Cérémonie &amp; dîner · samedi 22 mai</label>
-                <label class="ma-check"><input type="checkbox" data-k="brunch"><span class="ma-check__box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Brunch · dimanche 23 mai</label>
+                <label class="ma-check"><input type="checkbox" data-k="brunch"><span class="ma-check__box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Déjeuner · dimanche 23 mai</label>
               </div>
             </fieldset>
           </template>
@@ -802,19 +802,19 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
   var DATA = {
     programme: [
       { icon: 'cathedrale-antibes', time: '14 h 00', name: 'Cérémonie', desc: "À la cathédrale de l'Immaculée-Conception, dans la vieille ville d'Antibes." },
-      { icon: 'coupes', time: 'À partir de 17 h', name: "Vin d'honneur", desc: "Au Château de Vaucouleurs, à Puget-sur-Argens." },
+      { icon: 'coupes', time: '17 h 30', name: "Vin d'honneur", desc: "Au Château de Vaucouleurs, à Puget-sur-Argens." },
       { icon: 'couronne-olivier', clip: 'brasero', time: '', name: 'Dîner', desc: "Tous à table, en famille et entre amis." },
       { svg: DISCO, time: '', name: 'Soirée', desc: "Nous danserons jusqu'au bout de la nuit." },
-      { svg: BOUEE, time: 'Dimanche 23 mai · À partir de 12 h 30', name: 'Brunch', desc: "Au Château de Vaucouleurs, pour prolonger la fête en douceur." }
+      { svg: BOUEE, time: 'Dimanche 23 mai · 12 h 30', name: 'Déjeuner', desc: "Un déjeuner à partager au Château de Vaucouleurs, pour prolonger la fête en douceur." }
     ],
     lieux: [
       { kicker: 'Cérémonie · 14 h', icon: 'cathedrale-antibes', name: "Cathédrale de l'Immaculée-Conception", addr: "Rue du Saint-Esprit, 06600 Antibes", maps: 'https://maps.google.com/?q=Cath%C3%A9drale+Antibes' },
-      { kicker: "Vin d'honneur, dîner & brunch", icon: 'chateau-vaucouleurs', name: 'Château de Vaucouleurs', addr: '83480 Puget-sur-Argens', maps: 'https://maps.google.com/?q=Ch%C3%A2teau+de+Vaucouleurs+Puget-sur-Argens' }
+      { kicker: "Vin d'honneur, dîner & déjeuner du dimanche", icon: 'chateau-vaucouleurs', name: 'Château de Vaucouleurs', addr: '83480 Puget-sur-Argens', maps: 'https://maps.google.com/?q=Ch%C3%A2teau+de+Vaucouleurs+Puget-sur-Argens' }
     ],
     infos: [
       { icon: 'jeep', title: 'Accès', body: ['Voiture : A8, sortie Le Muy.', 'Train : Antibes & Les Arcs.', 'Avion : Nice (45 min).'] },
       { icon: 'valise', title: 'Où dormir', body: ['Nous avons repéré plusieurs adresses autour du château.'], btn: { label: 'Nos conseils de logement', href: 'hebergements.html' } },
-      { icon: 'cypres', title: 'Parking & taxis', body: ['Parking gratuit au château.', 'Samedi soir, deux taxis feront des allers-retours entre le château et votre logement, de 0 h 30 à 5 h 30 du matin, dans un rayon de 15 km.'], more: ['Votre voiture peut passer la nuit au château. Pour revenir au brunch ou la récupérer le dimanche, nous avons réuni les taxis de la région.', "<em>Le plus simple : demandez au chauffeur qui vous raccompagne le samedi de repasser vous prendre le lendemain.</em>"], btn: { label: 'Nos contacts de taxi', href: 'taxis.html' } },
+      { icon: 'cypres', title: 'Parking & taxis', body: ['Parking gratuit au château.', 'Samedi soir, deux taxis feront des allers-retours entre le château et votre logement, de 0 h 30 à 5 h 30 du matin, dans un rayon de 15 km.'], more: ['Votre voiture peut passer la nuit au château. Pour revenir au déjeuner ou la récupérer le dimanche, nous avons réuni les taxis de la région.', "<em>Le plus simple : demandez au chauffeur qui vous raccompagne le samedi de repasser vous prendre le lendemain.</em>"], btn: { label: 'Nos contacts de taxi', href: 'taxis.html' } },
       { icon: 'epagneul', title: 'Bon à savoir', body: ["Il n'y aura pas de garde d'enfants sur place.", 'Volnay sera de la fête.'] }
     ],
     afaire: [
@@ -834,7 +834,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
   var CIVIL = !!window.MA_CIVIL;
   DATA.avant = [
     { day: 'Jeudi 20 mai' },
-    { icon: 'mairie-antibes', time: '10 h 45', name: 'Mariage civil', desc: "Rendez-vous devant la mairie d'Antibes, cours Masséna." },
+    { icon: 'mairie-antibes', time: '10 h 50', name: 'Mariage civil', desc: "Rendez-vous devant la mairie d'Antibes, cours Masséna." },
     { icon: 'phare-garoupe', time: '', name: 'Déjeuner', desc: "À La Petite Garoupe, sur la plage de la Garoupe, au Cap d'Antibes." },
     { icon: 'vieil-antibes', time: 'Le soir', name: 'Dîner', desc: "À La Civette du Marché, sous la halle du marché provençal, dans le Vieil Antibes." },
     { day: 'Vendredi 21 mai' },
@@ -844,12 +844,12 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
     var copy=function(o,k){ var c={}; for(var x in o) c[x]=o[x]; c.kicker=k; return c; };
     DATA.lieux = [
       { group: "Les jours d'avant" },
-      { kicker: 'Mariage civil · Jeudi 10 h 45', icon: 'mairie-antibes', name: "Mairie d'Antibes", addr: 'Cours Masséna, 06600 Antibes', maps: 'https://maps.google.com/?q=H%C3%B4tel+de+Ville+Antibes+Cours+Mass%C3%A9na' },
+      { kicker: 'Mariage civil · Jeudi 10 h 50', icon: 'mairie-antibes', name: "Mairie d'Antibes", addr: 'Cours Masséna, 06600 Antibes', maps: 'https://maps.google.com/?q=H%C3%B4tel+de+Ville+Antibes+Cours+Mass%C3%A9na' },
       { kicker: 'Déjeuner · Jeudi', icon: 'phare-garoupe', name: 'La Petite Garoupe', addr: 'Plage de la Garoupe, 991 chemin de la Garoupe, 06600 Antibes', maps: 'https://maps.google.com/?q=La+Petite+Garoupe+991+Chemin+de+la+Garoupe+Antibes' },
       { kicker: 'Dîner · Jeudi soir', icon: 'vieil-antibes', name: 'La Civette du Marché', addr: '27 cours Masséna, sous la halle du marché, 06600 Antibes', maps: 'https://maps.google.com/?q=La+Civette+du+March%C3%A9+27+Cours+Mass%C3%A9na+Antibes' },
       { group: 'Le jour J' },
       copy(DATA.lieux[0], 'Cérémonie · Samedi 14 h'),
-      copy(DATA.lieux[1], "Welcome dinner, vin d'honneur, dîner & brunch")
+      copy(DATA.lieux[1], "Welcome dinner, vin d'honneur, dîner & déjeuner du dimanche")
     ];
     document.getElementById('lieux2').classList.add('lieux2--civil');
     document.getElementById('joursavant').hidden=false;
@@ -918,7 +918,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
       var data={}, guests=[].slice.call(list.children), oui=function(b){ return b?'oui':'non'; };
       if(CIVIL) data['Invitation']='Civil, welcome dinner et religieux';
       guests.forEach(function(g,i){ var v=function(k){ return g.querySelector('[data-k='+k+']'); };
-        data['Personne '+(i+1)]=v('prenom').value.trim()+' '+v('nom').value.trim().toUpperCase()+' — '+(CIVIL?'jeudi 20 : '+oui(v('jeudi').checked)+' · vendredi 21 : '+oui(v('vendredi').checked)+' · ':'')+'samedi 22 : '+oui(v('samedi').checked)+' · brunch 23 : '+oui(v('brunch').checked); });
+        data['Personne '+(i+1)]=v('prenom').value.trim()+' '+v('nom').value.trim().toUpperCase()+' — '+(CIVIL?'jeudi 20 : '+oui(v('jeudi').checked)+' · vendredi 21 : '+oui(v('vendredi').checked)+' · ':'')+'samedi 22 : '+oui(v('samedi').checked)+' · déjeuner 23 : '+oui(v('brunch').checked); });
       var first=list.querySelector('[data-k=prenom]').value.trim()+' '+list.querySelector('[data-k=nom]').value.trim();
       data['Logement trouvé']=radio('logement'); data['Adresse du logement']=addr.hidden?'':form.adresse.value; data['Taxi samedi soir']=radio('taxi');
       data['Email']=form.email.value; data['Restrictions alimentaires']=form.regime.value; data['Chanson']=form.chanson.value; data['Petit mot']=form.mot.value;
