@@ -32,6 +32,9 @@
   .lodge__meta span:first-child::before { content:""; }
   .lodge__info { font-family:var(--font-body); font-style:italic; color:var(--ma-ink-faint); font-size:.9rem; margin:0; }
   .lodge__cta { margin-top:auto; padding-top:.5rem; }
+  .lodge--fav { border-color:var(--ma-olive); }
+  .lodge__note { font-family:var(--font-body); font-size:.95rem; color:var(--ma-ink); margin:.2rem 0 0; line-height:1.5; }
+  .lodge__code { font-family:var(--font-caps); letter-spacing:.08em; color:var(--ma-olive-deep, #56643A); font-weight:600; white-space:nowrap; }
   .lead { font-family:var(--font-body); font-size:1.15rem; line-height:1.7; color:var(--ma-ink-soft); max-width:52ch; margin:0 auto; }
   .backlink { display:inline-block; margin-top:clamp(2.5rem,6vw,4rem); font-family:var(--font-caps); text-transform:uppercase; letter-spacing:.22em; font-size:.72rem; color:var(--ma-olive); text-decoration:none; }
   .backlink:hover { color:var(--ma-olive-deep); }
@@ -306,7 +309,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
   <header class="nav2" id="nav2">
     <a class="nav2__brand" href="index.html#accueil" aria-label="Accueil — Marie & Antony"><svg class="nav2__mono" viewBox="0 0 680 120" role="img" aria-label="A M — Marie &amp; Antony"><line x1="14" y1="64" x2="236" y2="64"/><line x1="444" y1="64" x2="666" y2="64"/><text x="272" y="82">A</text><use href="#br" x="313.4" y="14" width="53.1" height="100"/><text x="408" y="82">M</text></svg></a>
     <nav class="nav2__menu">
-      <a href="index.html#histoire">Notre histoire</a>
+      <a href="index.html#histoire">Le grand jour</a>
       <a href="index.html#jourj">Le jour J</a>
       <a href="index.html#lieux">Itinéraires</a>
       <a href="index.html#infos">Infos</a>
@@ -340,9 +343,9 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HB='assets/hebergements/';
   var LODGES=[
+    {"name": "Camping la Bastiane", "img": "bastiane.jpg", "tripText": "À 1,7 km du château, par les vignes", "meta": ["Camping 4★", "Mobil-homes & spa"], "info": "Puget-sur-Argens", "note": "Notre coup de cœur pour dormir tout près. Avec le code <strong class=\"lodge__code\">COLORED22052027</strong> : −15 % pour une réservation avant le 31 décembre, −10 % ensuite. Deux nuits minimum, réservation directement sur labastiane.com.", "site": "https://www.labastiane.com/", "cta": "Réserver sur labastiane.com →", "featured": true},
     {"name": "hotelF1 Fréjus Roquebrune", "img": "hotelf1.jpg", "trip": "5 min", "meta": ["Hôtel 1★", "1 à 3 pers.", "45-65 € / nuit"], "info": "Roquebrune-sur-Argens · ~4 km", "site": "https://all.accor.com/hotel/2488/index.fr.shtml", "cta": "Voir le site →"},
     {"name": "Hôtel La Cigale", "img": "cigale.jpg", "trip": "5 min", "meta": ["Hôtel 2★", "9 chambres, 1 à 3 pers.", "70-95 € / nuit"], "info": "Puget-sur-Argens, centre · ~4 km", "site": "https://la-cigale-puget-sur-argens.eatbu.com/", "cta": "Voir le site →"},
-    {"name": "Camping la Bastiane", "img": "bastiane.jpg", "trip": "6 min", "meta": ["Camping 4★", "Mobil-homes & spa"], "info": "Puget-sur-Argens", "site": "https://www.labastiane.com/"},
     {"name": "Villa Benji", "img": "benji.jpg", "trip": "6 min", "meta": ["6 personnes", "Piscine chauffée"], "info": "Maison de vacances", "site": "https://www.puget-lesadrets-tourisme.com/fiche/villa-benji-maison-de-vacances/"},
     {"name": "B&B Hôtel Fréjus Roquebrune", "img": "bb-roquebrune.jpg", "trip": "6 min", "meta": ["Hôtel 3★", "2 à 4 pers.", "75-105 € / nuit"], "info": "Roquebrune-sur-Argens · ~5 km", "site": "https://www.hotel-bb.com/fr/hotel/frejus-roquebrune-sur-argens", "cta": "Voir le site →"},
     {"name": "Villa la Framboisine", "img": "framboisine.jpg", "trip": "8 min", "meta": ["8 personnes", "Villa 4★ · piscine"], "info": "Puget-sur-Argens", "site": "https://www.puget-lesadrets-tourisme.com/fiche/la-framboisine/"},
@@ -365,11 +368,12 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
     var media = l.img
       ? '<div class="lodge__media"><img src="'+HB+l.img+'" alt="'+l.name+'" loading="lazy"></div>'
       : '<div class="lodge__media lodge__media--none"><img src="assets/icons/icon-valise.png" alt=""></div>';
-    var trip = l.trip ? '<p class="lodge__trip">'+l.trip+' du château</p>' : '<p class="lodge__trip" style="color:var(--ma-ink-faint)">Hébergement</p>';
+    var trip = l.tripText ? '<p class="lodge__trip">'+l.tripText+'</p>' : l.trip ? '<p class="lodge__trip">'+l.trip+' du château</p>' : '<p class="lodge__trip" style="color:var(--ma-ink-faint)">Hébergement</p>';
     var meta = l.meta.length ? '<div class="lodge__meta">'+l.meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>' : '';
     var info = l.info ? '<p class="lodge__info">'+l.info+'</p>' : '';
+    var note = l.note ? '<p class="lodge__note">'+l.note+'</p>' : '';
     var cta = l.site ? '<div class="lodge__cta"><a class="ma-btn ma-btn--outline ma-btn--sm" href="'+l.site+'" target="_blank" rel="noopener">'+(l.cta||'Voir le site →')+'</a></div>' : '';
-    h += '<article class="lodge r">'+media+'<div class="lodge__body">'+trip+'<h2 class="lodge__name">'+l.name+'</h2>'+meta+info+cta+'</div></article>';
+    h += '<article class="lodge r'+(l.featured?' lodge--fav':'')+'">'+media+'<div class="lodge__body">'+trip+'<h2 class="lodge__name">'+l.name+'</h2>'+meta+info+note+cta+'</div></article>';
   });
   box.innerHTML=h;
 
