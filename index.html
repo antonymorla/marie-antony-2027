@@ -234,6 +234,34 @@
   }
 </style>
 <script src="ds/version.js"></script>
+<script>
+/* Journal du site : visites, affichage, erreurs et étapes du formulaire (bloqué, envoyé, échec), envoyés au script Google
+   (onglet « Journal du site » du Google Sheet). Un numéro de visiteur au hasard relie les étapes d'une même personne.
+   Hors du site en ligne (essais en local), rien n'est envoyé : les événements restent dans window.maLogs. */
+(function(){
+  var URL_LOG='https://script.google.com/macros/s/AKfycbykbzFLvyufYL3LPexVSjWPFu9XlHDAOdpcp5uniyXpuV2q0Qxix50QMSt35djWvaDe/exec';
+  var live=location.hostname==='antonymorla.github.io', vid;
+  try{ vid=localStorage.getItem('ma-vid'); if(!vid){ vid=Math.random().toString(36).slice(2,10); localStorage.setItem('ma-vid',vid); } }catch(e){ vid='t'+Math.random().toString(36).slice(2,9); }
+  var ua=navigator.userAgent;
+  var app=(/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Autre')+' · '+
+    (/FBAN|FBAV|Instagram/.test(ua)?'appli Facebook/Instagram':/Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/Firefox|FxiOS/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'autre navigateur');
+  var t0=Date.now(), n=0; window.maLogs=[];
+  window.maLog=function(ev,detail){ if(++n>80) return; try{
+    var d={type:'log',v:vid,ev:ev,detail:String(detail||'').slice(0,500),page:/[?&]civil\b/.test(location.search)?'civil':'religieux',
+           app:app,ecran:window.innerWidth+'×'+window.innerHeight,t:Math.round((Date.now()-t0)/1000)};
+    window.maLogs.push(d); if(!live) return;
+    var body=JSON.stringify(d);
+    if(navigator.sendBeacon && navigator.sendBeacon(URL_LOG,new Blob([body],{type:'text/plain;charset=utf-8'}))) return;
+    fetch(URL_LOG,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}); }catch(e){} };
+  maLog('visite',document.referrer?'venu de '+document.referrer.slice(0,150):'');
+  var errs=0;
+  window.addEventListener('error',function(e){ if(errs++>=5) return; var x=e.target;
+    maLog('erreur_page',e.message?e.message+(e.lineno?' (ligne '+e.lineno+')':''):'fichier non chargé : '+((x&&(x.currentSrc||x.src||x.href))||'?')); },true);
+  window.addEventListener('unhandledrejection',function(e){ if(errs++<5) maLog('erreur_page','erreur : '+String(e.reason).slice(0,200)); });
+  document.addEventListener('site-ready',function(){ maLog('site_affiche',''); },{once:true});
+  setTimeout(function(){ if(!document.documentElement.classList.contains('site-ready')) maLog('chargement_long','site toujours pas affiché 25 s après l\'arrivée'); },25000);
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -704,6 +732,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
             <span class="ma-field__hint">Ou tout autre commentaire que vous jugerez utile.</span></label>
           <p class="rsvp2__err" id="rsvp-err" role="alert" hidden></p>
           <div class="rsvp2__submit"><button class="ma-btn ma-btn--solid ma-btn--lg" type="submit">Envoyer</button></div>
+          <p class="ma-field__hint" style="text-align:center">Pour pouvoir vous aider en cas de souci, le site garde une trace des difficultés rencontrées sur ce formulaire.</p>
         </form>
       </div>
     </section>
@@ -912,10 +941,16 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
     addBtn.addEventListener('click',function(){ if(list.children.length<MAX) add().querySelector('input').focus(); });
     var addr=document.getElementById('stay-addr'), radio=function(n){ var r=form.querySelector('input[name='+n+']:checked'); return r?r.value:''; };
     form.addEventListener('change',function(e){ if(e.target.name==='logement') addr.hidden=(e.target.value!=='oui'); });
-    function thanks(){ document.getElementById('rsvp-slot').innerHTML='<div class="rsvp2__thanks"><p class="script-mid" style="margin:0">Merci&nbsp;!</p><p class="prose" style="margin-top:.8rem">Nous avons bien reçu votre réponse. À très bientôt.</p></div>'; }
+    function who(){ return [].map.call(list.children,function(g){ return (val(g,'prenom')+' '+val(g,'nom')).trim()||'(vide)'; }).join(' / ')+' · e-mail : '+(form.email.value.trim()||'(vide)'); }
+    function log(ev,d){ if(window.maLog) window.maLog(ev,d); }
+    var started=false; function start(){ if(!started){ started=true; log('formulaire_commence',''); } }
+    form.addEventListener('input',start); form.addEventListener('change',start);
+    err.addEventListener('click',function(e){ if(e.target.closest('a[href^="mailto:"]')) log('secours_mail',who()); });
+    function thanks(){ log('formulaire_envoye',who()); document.getElementById('rsvp-slot').innerHTML='<div class="rsvp2__thanks"><p class="script-mid" style="margin:0">Merci&nbsp;!</p><p class="prose" style="margin-top:.8rem">Nous avons bien reçu votre réponse. À très bientôt.</p></div>'; }
     /* si le service d'envoi est en panne, la réponse part quand même : mail tout prêt vers RSVP_TO */
     var last=null;
-    function fail(){ btn.disabled=false; err.hidden=false;
+    function fail(x){ log('formulaire_echec',(x&&x.name==='AbortError'?'pas de réponse après 15 s':x?String(x.message||x):'réponse refusée par le service')+' · '+who());
+      btn.disabled=false; err.hidden=false;
       var body='', subj=last?last._subject:'RSVP mariage';
       if(last) for(var k in last){ if(k.charAt(0)!=='_' && last[k]) body+=k+' : '+last[k]+'\n'; }
       var href='mailto:'+RSVP_TO+'?cc='+RSVP_CC+'&subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
@@ -960,7 +995,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
         return [hint,"Vous n'avez coché aucun jour : nous comprendrons que vous ne pourrez pas venir. Si c'est bien le cas, cliquez de nouveau sur « Envoyer ». Sinon, cochez les jours où vous serez là."]; }
       return null; }
     form.addEventListener('submit',function(e){ e.preventDefault(); clearErr();
-      var pb=check(); if(pb){ showErr(pb[0],pb[1]); return; }
+      var pb=check(); if(pb){ showErr(pb[0],pb[1]); log('formulaire_bloque',pb[1]+' · saisi : '+who()); return; }
       var data={}, guests=[].slice.call(list.children), oui=function(b){ return b?'oui':'non'; };
       if(CIVIL) data['Invitation']='Civil, welcome dinner et religieux';
       guests.forEach(function(g,i){ var v=function(k){ return g.querySelector('[data-k='+k+']'); };
@@ -980,6 +1015,7 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
         post(RSVP_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
           .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) return thanks();
             var e=String(j && j.error || '');
+            if(/Email|Aucun nom/.test(e)) log('formulaire_bloque','refusé par le script : '+e+' · saisi : '+who());
             if(/Email/.test(e)){ btn.disabled=false; return showErr(form.email,"L'adresse e-mail ne semble pas valide : vérifiez-la, puis cliquez de nouveau sur « Envoyer »."); }
             if(/Aucun nom/.test(e)){ btn.disabled=false; return showErr(list.querySelector('[data-k=prenom]'),"Merci d'indiquer le prénom et le nom de chaque personne."); }
             fail(); }).catch(fail);
