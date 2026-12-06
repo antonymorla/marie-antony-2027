@@ -895,11 +895,11 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
 
   (function(){ var nav=document.getElementById('nav2'); var f=function(){ nav.setAttribute('data-scrolled',String(window.scrollY>20)); }; f(); window.addEventListener('scroll',f,{passive:true}); })();
 
-  /* RSVP : un bloc par invité (prénom, nom, présence samedi / brunch), envoi par Formsubmit */
+  /* RSVP : un bloc par invité (prénom, nom, présence samedi / déjeuner), envoi par le script Google, sinon Formsubmit */
   (function(){ var form=document.getElementById('rsvp-form'), list=document.getElementById('guests'), tpl=document.getElementById('guest-tpl');
     /* RSVP_SCRIPT : adresse du script Google (mails aux couleurs du site + onglet « Réponses RSVP »).
        Vide = envoi de secours par FormSubmit vers RSVP_TO. */
-    var RSVP_SCRIPT='', RSVP_TO='gageonnet.marie@gmail.com', err=document.getElementById('rsvp-err');
+    var RSVP_SCRIPT='', RSVP_TO='gageonnet.marie@gmail.com', RSVP_CC='antony.morla@gmail.com', err=document.getElementById('rsvp-err');
     var MAX=4, addBtn=document.getElementById('add-guest');
     function renumber(){ [].forEach.call(list.children,function(g,i){ g.querySelector('.guest__n').textContent=i+1; g.querySelector('.guest__rm').hidden=(list.children.length===1); });
       addBtn.parentNode.hidden=(list.children.length>=MAX); }
@@ -911,7 +911,14 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
     var addr=document.getElementById('stay-addr'), radio=function(n){ var r=form.querySelector('input[name='+n+']:checked'); return r?r.value:''; };
     form.addEventListener('change',function(e){ if(e.target.name==='logement') addr.hidden=(e.target.value!=='oui'); });
     function thanks(){ document.getElementById('rsvp-slot').innerHTML='<div class="rsvp2__thanks"><p class="script-mid" style="margin:0">Merci&nbsp;!</p><p class="prose" style="margin-top:.8rem">Nous avons bien reçu votre réponse. À très bientôt.</p></div>'; }
-    function fail(){ err.hidden=false; err.textContent="L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez-nous directement à "+RSVP_TO+"."; btn.disabled=false; }
+    /* si le service d'envoi est en panne, la réponse part quand même : mail tout prêt vers RSVP_TO */
+    var last=null;
+    function fail(){ btn.disabled=false; err.hidden=false;
+      var body='', subj=last?last._subject:'RSVP mariage';
+      if(last) for(var k in last){ if(k.charAt(0)!=='_' && last[k]) body+=k+' : '+last[k]+'\n'; }
+      var href='mailto:'+RSVP_TO+'?cc='+RSVP_CC+'&subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+      err.innerHTML="L'envoi automatique n'a pas abouti. Votre réponse n'est pas perdue&nbsp;: <a href=\""+href+"\" style=\"color:inherit;font-weight:600\">envoyez-la par mail en un clic</a> (le message est déjà rédigé), ou écrivez-nous à "+RSVP_TO+"."; }
+    function post(url,opt){ var c=window.AbortController?new AbortController():null; if(c){ opt.signal=c.signal; setTimeout(function(){ c.abort(); },15000); } return fetch(url,opt); }
     var btn=form.querySelector('button[type=submit]');
     form.addEventListener('submit',function(e){ e.preventDefault(); err.hidden=true;
       if(!form.checkValidity()){ form.reportValidity(); return; }
@@ -922,8 +929,8 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
       var first=list.querySelector('[data-k=prenom]').value.trim()+' '+list.querySelector('[data-k=nom]').value.trim();
       data['Logement trouvé']=radio('logement'); data['Adresse du logement']=addr.hidden?'':form.adresse.value; data['Taxi samedi soir']=radio('taxi');
       data['Email']=form.email.value; data['Restrictions alimentaires']=form.regime.value; data['Chanson']=form.chanson.value; data['Petit mot']=form.mot.value;
-      data._subject='RSVP mariage'+(CIVIL?' (civil)':'')+' — '+first+(guests.length>1?' (+'+(guests.length-1)+')':''); data._template='table'; data._replyto=form.email.value; data._honey=form._honey.value;
-      btn.disabled=true;
+      data._subject='RSVP mariage'+(CIVIL?' (civil)':'')+' — '+first+(guests.length>1?' (+'+(guests.length-1)+')':''); data._template='table'; data._cc=RSVP_CC; data._replyto=form.email.value; data._honey=form._honey.value;
+      last=data; btn.disabled=true;
       if(RSVP_SCRIPT){
         var payload={ persons:guests.map(function(g){ var v=function(k){ return g.querySelector('[data-k='+k+']'); };
             return { prenom:v('prenom').value, nom:v('nom').value, jeudi:CIVIL&&v('jeudi').checked, vendredi:CIVIL&&v('vendredi').checked, samedi:v('samedi').checked, brunch:v('brunch').checked }; }),
@@ -931,10 +938,10 @@ c115 -252 178 -592 159 -862 -9 -114 -25 -200 -71 -355 -52 -181 -68 -234 -80
           logement:radio('logement'), adresse:addr.hidden?'':form.adresse.value, taxi:radio('taxi'),
           email:form.email.value, regime:form.regime.value, chanson:form.chanson.value, mot:form.mot.value, website:form._honey.value };
         /* text/plain : requête « simple », pas de pré-vérification CORS côté Google */
-        fetch(RSVP_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+        post(RSVP_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
           .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) thanks(); else fail(); }).catch(fail);
         return; }
-      fetch('https://formsubmit.co/ajax/'+RSVP_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
+      post('https://formsubmit.co/ajax/'+RSVP_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
         .then(function(r){ return r.json(); }).then(function(j){ if(j && (j.success===true||j.success==='true')) thanks(); else fail(); }).catch(fail); }); })();
 
   /* vidéos clips : play/pause au scroll */
